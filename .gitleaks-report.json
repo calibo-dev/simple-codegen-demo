@@ -1,0 +1,22 @@
+[
+ {
+  "RuleID": "generic-api-key",
+  "Description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations.",
+  "StartLine": 168,
+  "EndLine": 168,
+  "StartColumn": 6,
+  "EndColumn": 101,
+  "Match": "api_key = \"REDACTED\"",
+  "Secret": "REDACTED",
+  "File": "src/latest_ai_development/models/provider_builders.py",
+  "SymlinkFile": "",
+  "Commit": "",
+  "Entropy": 5.211361,
+  "Author": "",
+  "Email": "",
+  "Date": "0001-01-01T00:00:00Z",
+  "Message": "",
+  "Tags": [],
+  "Fingerprint": "src/latest_ai_development/models/provider_builders.py:generic-api-key:168"
+ }
+]

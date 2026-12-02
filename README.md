@@ -41,11 +41,11 @@ design assigns tools to an agent.
 
 ## Configuration
 
-`models.yaml` stores one primary model and ordered fallback models per provider.
-Providers are OpenAI, AnthropicAI, GeminiAI, BedrockAI and Ollama. `agents.yaml`
-references models in primary-then-fallback order and declares prompts, tools,
-inputs and outputs. Fallbacks run after invocation exceptions, not output-parsing
-failures.
+`models.yaml` catalogs model IDs and their generation parameters by provider.
+Supported providers are `OpenAI`, `AnthropicAI`, `GeminiAI`, `BedrockAI`,
+`MicrosoftFoundryAI`, `LiteLLM`, and `Ollama`. `agents.yaml` references models in
+primary-then-fallback order and declares prompts, tools, inputs, and outputs.
+Invocation exceptions can trigger fallbacks.
 
 `stages.yaml` owns the workflow, endpoint name and initial input names:
 
@@ -71,8 +71,8 @@ values converted to strings to preserve the v1 response contract.
 
 ## Environment and running
 
-Start with `.env.example`. Every field in `core/settings.py` must be supplied;
-unused provider secret names and the unused cloud-backend field may be empty.
+Start with `.env.example`. Supply settings for the providers and secret backend
+you use.
 `OLLAMA_BASE_URL` may be omitted unless an active model uses Ollama.
 `DEBUG`, `LOG_LEVEL`, `PORT` and `CONTEXT` have no code defaults. `CONTEXT` must be
 nonblank; this runner does not automatically load retrieval files.

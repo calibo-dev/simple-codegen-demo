@@ -11,7 +11,7 @@ from langchain_openai import ChatOpenAI
 
 from latest_ai_development.core.settings import BASE_DIR, Settings
 
-SUPPORTED_PROVIDERS = ("OpenAI", "AnthropicAI", "GeminiAI", "BedrockAI", "LiteLLM", "Ollama")
+SUPPORTED_PROVIDERS = ("OpenAI", "AnthropicAI", "GeminiAI", "BedrockAI", "MicrosoftFoundryAI", "LiteLLM", "Ollama")
 
 # models.yaml uses provider-neutral names. LangChain provider classes use slightly
 # different names. This mapping tells the app how to translate each provider.
@@ -150,6 +150,48 @@ def build_bedrock_llm(
     return ChatBedrockConverse(**model_parameters, api_key=api_key)
 
 
+def build_microsoft_foundry_llm(
+    settings: Settings,
+    model_name: str,
+    parameters: dict[str, Any],
+) -> Any:
+    """Create a Foundry chat model using the client for the configured endpoint."""
+    endpoint = (settings.microsoft_foundry_ai_endpoint or "").strip().rstrip("/")
+    if not endpoint:
+        raise ValueError(
+            "Set MICROSOFT_FOUNDRY_AI_ENDPOINT when an active model uses MicrosoftFoundryAI"
+        )
+    normalized_endpoint = endpoint.lower()
+    if not normalized_endpoint.endswith(("/anthropic", "/openai")):
+        raise ValueError("MICROSOFT_FOUNDRY_AI_ENDPOINT must end with /anthropic or /openai")
+
+    api_key = _resolve_required_api_key(
+        settings.microsoft_foundry_ai_api_key_secret or "",
+        "Microsoft Foundry AI",
+        "MICROSOFT_FOUNDRY_AI_API_KEY_SECRET",
+        settings=settings,
+    )
+    if normalized_endpoint.endswith("/anthropic"):
+        from langchain_anthropic import ChatAnthropic
+
+        parameter_names = {
+            "temperature": "temperature",
+            "topP": "top_p",
+            "maxOutputTokens": "max_tokens",
+        }
+        model_parameters = {
+            target: parameters[name] for name, target in parameter_names.items() if name in parameters
+        }
+        return ChatAnthropic(model=model_name, **model_parameters, api_key=api_key, base_url=endpoint)
+
+    from langchain_azure_ai.chat_models import AzureAIOpenAIApiChatModel
+
+    model_parameters = build_model_parameters("openai", model_name, parameters)
+    return AzureAIOpenAIApiChatModel(
+        **model_parameters, credential=api_key, endpoint=f"{endpoint}/v1/"
+    )
+
+
 def build_ollama_llm(
     settings: Settings,
     model_name: str,
@@ -209,6 +251,7 @@ PROVIDER_BUILDERS = {
     "anthropicai": build_anthropic_llm,
     "geminiai": build_gemini_llm,
     "bedrockai": build_bedrock_llm,
+    "microsoftfoundryai": build_microsoft_foundry_llm,
     "litellm": build_litellm_llm,
     "ollama": build_ollama_llm,
 }
