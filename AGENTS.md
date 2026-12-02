@@ -53,8 +53,9 @@ Supported provider values:
 - `OpenAI`
 - `AnthropicAI`
 - `GeminiAI`
-- `BEDROCKAI`
+- `BedrockAI`
 - `MicrosoftFoundryAI`
+- `LiteLLM`
 - `Ollama`
 
 ### LLM Initialization
@@ -63,11 +64,13 @@ LLM configuration is centralized through an **LLM factory**.
 
 Location:
 
-`src/latest_ai_development/llm/llm_factory.py`
+`src/latest_ai_development/models/factory.py`
 
-The factory reads stage-owned model configuration and returns the correct chat model.
-Builders wrap fallback models with LangChain `with_fallbacks` when a fallback
-section is present.
+The factory reads each referenced model's configuration from `models.yaml` and
+dispatches to its provider builder in `models/provider_builders.py`. For
+`MicrosoftFoundryAI`, the builder selects `AzureAIOpenAIApiChatModel` for
+`/openai` endpoints and appends `/v1/`. It uses `/anthropic` endpoints directly
+with `ChatAnthropic`.
 
 ### Chain Construction
 
@@ -187,29 +190,24 @@ Defines stage order and workflow configuration.
 
 ---
 
-### Stage Model Configuration
+### Agent Model Configuration
 
 Location  
-`src/latest_ai_development/config/stages.yaml`
+`src/latest_ai_development/config/models.yaml` and
+`src/latest_ai_development/config/agents.yaml`
 
 Purpose  
-Defines each stage's mandatory primary model and optional fallback model:
-
-- `model.primary.provider`
-- `model.primary.modelId`
-- `model.primary.generationDefaults`
-- `model.fallback.provider`
-- `model.fallback.modelId`
-- `model.fallback.generationDefaults`
-
-The runtime does not use a separate model defaults YAML file.
+`models.yaml` defines model IDs and their `parameters` under
+`providers.<provider>.models`. Each entry in an agent's `model` list in
+`agents.yaml` supplies a `provider` and a `modelId` from that catalog. For
+`MicrosoftFoundryAI`, use the Foundry deployment name as the model ID.
 
 ---
 
 ### settings.py
 
 Location  
-`src/latest_ai_development/config/settings.py`
+`src/latest_ai_development/core/settings.py`
 
 Purpose  
 Loads runtime configuration from environment variables.
